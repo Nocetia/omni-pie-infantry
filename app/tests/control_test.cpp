@@ -76,6 +76,9 @@ void test_axis()
     gimbal::pid_axis torque(config);
     check(near(torque.update({1.0f, 0.0f, 0.0f}, {}, 0.01f).cmd.torque, 6.0f),
         "PID cascades position error into velocity control");
+    torque.set_pid_params({4.0f, 0.0f, 0.0f, 0.0f}, {5.0f, 0.0f, 0.0f, 0.0f});
+    check(near(torque.update({1.0f, 0.0f, 0.0f}, {}, 0.01f).cmd.torque, 20.0f),
+        "Runtime tuning updates both yaw PID stages");
 
     config.mode = motor::mode::current;
     config.max_cmd = 5.0f;

@@ -1,4 +1,5 @@
 #include "control/control.hpp"
+#include "configs/build_config.hpp"
 #include "configs/robot_config.hpp"
 #include "dji_manager.hpp"
 #include "dm4310.hpp"
@@ -24,6 +25,10 @@ motor::dm::manager gimbal_motors;
 bool yaw_enabled = false;
 bool pitch_enabled = false;
 bool roll_enabled = false;
+
+#if DEBUG_TUNE
+void apply_yaw_tuning(robot::gimbal::pid_axis& yaw) noexcept;
+#endif
 
 void configure_speed_pid(motor::dji::motor& instance, const robot::cfg::pid_params& config)
 {
@@ -179,6 +184,34 @@ void gimbal_thread_entry(ULONG)
         gimbal_feedback.publish(sample);
         gimbal_outputs.publish(output);
 
+#if DEBUG_TUNE
+        apply_yaw_tuning(yaw);
+#endif
         tx_thread_sleep(cfg::gimbal_thread.period_ticks);
     }
 }
+
+#if DEBUG_TUNE
+namespace robot::debug
+{
+struct axis_tune
+{
+    cfg::pid_params position;
+    cfg::pid_params velocity;
+};
+
+// The debugger writes these gains. The Gimbal thread samples them for the next cycle.
+volatile axis_tune debug_yaw{cfg::yaw_axis.pos, cfg::yaw_axis.vel};
+} // namespace robot::debug
+
+namespace
+{
+void apply_yaw_tuning(robot::gimbal::pid_axis& yaw) noexcept
+{
+    const auto& position = robot::debug::debug_yaw.position;
+    const auto& velocity = robot::debug::debug_yaw.velocity;
+    yaw.set_pid_params({position.kp, position.ki, position.kd, position.max_iout},
+        {velocity.kp, velocity.ki, velocity.kd, velocity.max_iout});
+}
+} // namespace
+#endif

@@ -1,7 +1,9 @@
 #pragma once
 
 // ServiceAlive always runs; this enables only runtime parameter tuning.
-#define DEBUG_ENABLE 0
+#ifndef DEBUG_TUNE
+#define DEBUG_TUNE 1
+#endif
 #define ROBOT_ENABLE_UI 0
 #define ROBOT_ENABLE_VISION 1
 

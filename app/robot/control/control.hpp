@@ -157,6 +157,8 @@ namespace robot
 
             motor_command update(const axis_ref& ref, const axis_state& state, float dt_s) override;
             void reset(const axis_state& state) override;
+            void set_pid_params(
+                const cfg::pid_params& position, const cfg::pid_params& velocity) noexcept;
 
         private:
             cfg::axis_params config_;

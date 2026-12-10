@@ -102,5 +102,14 @@ void pid_axis::reset(const axis_state& state)
     pos_.reset_state(position, position);
     vel_.reset_state(velocity, velocity);
 }
+
+void pid_axis::set_pid_params(
+    const cfg::pid_params& position, const cfg::pid_params& velocity) noexcept
+{
+    config_.pos = position;
+    config_.vel = velocity;
+    pos_.max_iout = position.max_iout;
+    vel_.max_iout = velocity.max_iout;
+}
 } // namespace gimbal
 } // namespace robot
